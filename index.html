@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEIT343: Machine Learning Core Mentor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f5f2; /* Warm Neutral Background */
+            color: #1f2937;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        /* Smooth Transitions */
+        .transition-all-300 { transition: all 0.3s ease-in-out; }
+
+        /* Module II Table Styles */
+        .dirty-cell { background-color: #fee2e2; color: #991b1b; } /* Red tint */
+        .cleaned-cell { background-color: #dcfce7; color: #166534; transition: background-color 1s; } /* Green tint */
+        .strike-through { text-decoration: line-through; opacity: 0.5; }
+
+        /* Custom Venn/Set Styles */
+        .circle-base {
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .active-tab {
+            border-bottom: 2px solid #0f766e; /* Teal-700 */
+            color: #0f766e;
+            font-weight: 600;
+        }
+
+        /* Confusion Matrix Input Styling */
+        .cm-input {
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+            border: 2px solid transparent;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            transition: border-color 0.2s;
+        }
+        .cm-input:focus { outline: none; border-color: #0d9488; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-brain text-teal-700 text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-tight text-slate-800 hidden md:block">CEIT343 Mentor</span>
+                    <span class="font-bold text-xl tracking-tight text-slate-800 md:hidden">CEIT343</span>
+                </div>
+                <div class="flex space-x-1 md:space-x-4 items-center overflow-x-auto">
+                    <button onclick="scrollToSection('big-picture')" class="text-slate-600 hover:text-teal-700 px-2 py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap">Mod I</button>
+                    <button onclick="scrollToSection('module-ii')" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-2 py-2 rounded-md text-xs md:text-sm font-bold transition-colors whitespace-nowrap">Mod II</button>
+                    <button onclick="scrollToSection('module-iii')" class="text-indigo-700 hover:text-indigo-900 bg-indigo-50 px-2 py-2 rounded-md text-xs md:text-sm font-bold transition-colors whitespace-nowrap">Mod III</button>
+                    <button onclick="scrollToSection('clustering')" class="text-slate-600 hover:text-teal-700 px-2 py-2 rounded-md text-xs md:text-sm font-medium transition-colors whitespace-nowrap">Mod IV</button>
+                    <button onclick="scrollToSection('exam-corner')" class="bg-teal-700 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-md text-xs md:text-sm font-medium hover:bg-teal-800 transition-colors shadow-sm whitespace-nowrap">Exam</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Header -->
+        <header class="text-center space-y-4">
+            <div class="flex justify-center mb-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                    Developed by Ashwin Mehta • Powered by Gemini 3
+                </span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">Machine Learning Concepts</h1>
+            <p class="max-w-2xl mx-auto text-base md:text-lg text-slate-600">
+                A comprehensive interactive guide covering Modules I, II, III, and IV.
+            </p>
+        </header>
+
+        <!-- ================= MODULE I ================= -->
+        <section id="big-picture" class="scroll-mt-24">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center">
+                        <span class="bg-teal-100 text-teal-800 text-sm font-semibold mr-3 px-2.5 py-0.5 rounded">Module I</span>
+                        AI vs. ML vs. Data Science
+                    </h2>
+                    <p class="mt-2 text-slate-600">Understand the scope. Click circles to explore.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                    <div class="relative h-80 w-full flex justify-center items-center bg-slate-50 rounded-xl overflow-hidden border border-slate-200">
+                        <div class="absolute text-slate-400 text-xs top-2 left-2">Interactive Visualizer</div>
+                        <div id="circle-ai" class="circle-base w-72 h-72 bg-blue-100 border-2 border-blue-200 text-blue-800 font-bold flex flex-col justify-start pt-4 hover:bg-blue-200 cursor-pointer z-10" onclick="highlightDefinition('ai')">
+                            <span>AI</span><span class="text-xs font-normal mt-1 opacity-70">Umbrella</span>
+                        </div>
+                        <div id="circle-ml" class="circle-base w-48 h-48 bg-teal-100 border-2 border-teal-200 text-teal-800 font-bold flex flex-col justify-start pt-6 hover:bg-teal-200 cursor-pointer z-20 mt-12" onclick="highlightDefinition('ml')">
+                            <span>ML</span><span class="text-xs font-normal mt-1 opacity-70">Subset</span>
+                        </div>
+                        <div id="circle-ds" class="circle-base w-40 h-40 bg-purple-100/80 border-2 border-purple-200 text-purple-800 font-bold hover:bg-purple-200/90 cursor-pointer z-30 absolute right-8 bottom-8 backdrop-blur-sm flex flex-col justify-center" onclick="highlightDefinition('ds')">
+                            <span>DS</span><span class="text-xs font-normal mt-1 opacity-70">Hybrid</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                        <h3 class="font-semibold text-slate-700 mb-3" id="def-title">Select a circle</h3>
+                        <div id="def-content" class="text-sm text-slate-600 space-y-2">
+                            <p>Explore the relationships between these fields.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: ML Types (Mod I) -->
+        <section id="ml-types" class="scroll-mt-24">
+            <div class="space-y-6">
+                <div class="text-center md:text-left">
+                    <h2 class="text-3xl font-bold text-slate-900 flex items-center gap-3">
+                        <span class="bg-indigo-100 text-indigo-800 text-sm font-semibold px-3 py-1 rounded-full">Module I</span>
+                        Types of Machine Learning
+                    </h2>
+                </div>
+                <div class="flex border-b border-slate-200">
+                    <button class="flex-1 pb-4 text-center text-sm md:text-base font-medium text-slate-500 hover:text-indigo-600 focus:outline-none active-tab" id="tab-supervised" onclick="switchMLType('supervised')">Supervised</button>
+                    <button class="flex-1 pb-4 text-center text-sm md:text-base font-medium text-slate-500 hover:text-indigo-600 focus:outline-none" id="tab-unsupervised" onclick="switchMLType('unsupervised')">Unsupervised</button>
+                    <button class="flex-1 pb-4 text-center text-sm md:text-base font-medium text-slate-500 hover:text-indigo-600 focus:outline-none" id="tab-rl" onclick="switchMLType('rl')">Reinforcement</button>
+                </div>
+                <div class="bg-white rounded-b-2xl shadow-sm border border-t-0 border-slate-100 p-6 md:p-8">
+                    <div id="ml-content-area" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                        <div class="space-y-6">
+                            <h3 id="ml-type-title" class="text-2xl font-bold text-indigo-900">Supervised Learning</h3>
+                            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4"><p id="ml-type-def" class="text-indigo-800 font-medium">The machine learns from "labeled" data.</p></div>
+                            <ul class="space-y-3 text-slate-700">
+                                <li><strong>Input:</strong> <span id="ml-type-input">Input (X) + Labels (Y)</span></li>
+                                <li><strong>Goal:</strong> <span id="ml-type-goal">Predict Y for new X.</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <div class="chart-container"><canvas id="mlTypeChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODULE II (NEW) ================= -->
+        <section id="module-ii" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-slate-900 flex items-center gap-3 mb-6">
+                <span class="bg-emerald-100 text-emerald-800 text-sm font-semibold px-3 py-1 rounded-full">Module II</span>
+                Data Preprocessing
+            </h2>
+            
+            <div class="space-y-8">
+                <!-- 1. Data Types & Collection -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3"><i class="fas fa-database text-emerald-600 mr-2"></i>Types of Data</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center p-3 bg-emerald-50 rounded-lg border border-emerald-100 hover:shadow-sm transition">
+                                <div class="bg-white p-2 rounded text-emerald-600 font-bold mr-3">1</div>
+                                <div>
+                                    <div class="font-bold text-slate-700">Numerical (Quantitative)</div>
+                                    <div class="text-xs text-slate-500">Continuous (Height, Salary) vs Discrete (Age, Count)</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-blue-50 rounded-lg border border-blue-100 hover:shadow-sm transition">
+                                <div class="bg-white p-2 rounded text-blue-600 font-bold mr-3">2</div>
+                                <div>
+                                    <div class="font-bold text-slate-700">Categorical (Qualitative)</div>
+                                    <div class="text-xs text-slate-500">Nominal (Color, City) vs Ordinal (Rank, Grade)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3"><i class="fas fa-broom text-emerald-600 mr-2"></i>Preprocessing Pipeline</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600">
+                            <li><strong>Data Collection:</strong> Surveys, Sensors, Web Scraping.</li>
+                            <li><strong>Cleaning:</strong> Handling missing data, duplicates, outliers.</li>
+                            <li><strong>Splitting:</strong> Train (80%) / Test (20%).</li>
+                            <li><strong>Feature Scaling:</strong> Normalization / Standardization.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 2. Interactive Data Cleaning Simulator -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">Data Cleaning Simulator</h3>
+                            <p class="text-slate-600 text-sm mt-1">Real-world data is dirty. Use the tools to fix this dataset.</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex gap-2">
+                            <button onclick="cleanData('missing')" class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded text-xs font-bold hover:bg-yellow-200 border border-yellow-300">Fix Missing (Mean)</button>
+                            <button onclick="cleanData('duplicate')" class="bg-red-100 text-red-800 px-3 py-1 rounded text-xs font-bold hover:bg-red-200 border border-red-300">Drop Duplicates</button>
+                            <button onclick="cleanData('outlier')" class="bg-purple-100 text-purple-800 px-3 py-1 rounded text-xs font-bold hover:bg-purple-200 border border-purple-300">Cap Outliers</button>
+                            <button onclick="resetCleaning()" class="bg-slate-100 text-slate-600 px-3 py-1 rounded text-xs font-bold hover:bg-slate-200 border border-slate-300"><i class="fas fa-undo"></i> Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm text-left">
+                            <thead class="bg-slate-100 text-slate-700 font-bold">
+                                <tr>
+                                    <th class="px-4 py-2 rounded-tl-lg">ID</th>
+                                    <th class="px-4 py-2">Age (Num)</th>
+                                    <th class="px-4 py-2">Salary (Num)</th>
+                                    <th class="px-4 py-2 rounded-tr-lg">Purchased (Cat)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cleaning-tbody" class="divide-y divide-slate-100">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="cleaning-status" class="mt-3 text-xs text-slate-500 italic">Dataset Status: Dirty (Missing values, Duplicates, Outliers present)</div>
+                </div>
+
+                <!-- 3. Feature Scaling Visualizer -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Feature Scaling</h3>
+                    <p class="text-slate-600 text-sm mb-4">ML algorithms (like k-NN & k-Means) fail if features have different scales (e.g., Age 20-60 vs Salary 50k-90k). We must rescale them.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="col-span-1 space-y-4">
+                            <div class="p-3 bg-slate-50 rounded border border-slate-200">
+                                <strong class="text-slate-700">Original Data</strong>
+                                <p class="text-xs text-slate-500 mt-1">Wide spread. Distance dominated by Salary.</p>
+                            </div>
+                            <button onclick="updateScalingChart('norm')" class="w-full text-left p-3 bg-emerald-50 rounded border border-emerald-200 hover:bg-emerald-100 transition">
+                                <strong class="text-emerald-800">Normalization (Min-Max)</strong>
+                                <p class="text-xs text-emerald-700 mt-1">Scales to range [0, 1].<br><code>X' = (X - min) / (max - min)</code></p>
+                            </button>
+                            <button onclick="updateScalingChart('std')" class="w-full text-left p-3 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition">
+                                <strong class="text-blue-800">Standardization (Z-Score)</strong>
+                                <p class="text-xs text-blue-700 mt-1">Scales to Mean=0, Std=1.<br><code>X' = (X - μ) / σ</code></p>
+                            </button>
+                            <button onclick="updateScalingChart('raw')" class="w-full text-center text-xs text-slate-500 underline">Show Original</button>
+                        </div>
+                        <div class="col-span-2">
+                            <div class="chart-container">
+                                <canvas id="scalingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODULE III ================= -->
+        <section id="module-iii" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-slate-900 flex items-center gap-3 mb-6">
+                <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-3 py-1 rounded-full">Module III</span>
+                Models & Evaluation
+            </h2>
+            <div class="space-y-12">
+                <!-- Training vs Testing -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">1. Training vs. Testing</h3>
+                    <div class="relative h-16 w-full bg-slate-200 rounded-lg overflow-hidden flex text-center text-xs font-bold text-white mb-2">
+                        <div class="w-[80%] bg-blue-500 flex items-center justify-center">Training Set (80%) - Fits Model</div>
+                        <div class="w-[20%] bg-orange-500 flex items-center justify-center">Testing Set (20%) - Evaluates</div>
+                    </div>
+                </div>
+
+                <!-- k-NN Visualizer -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">k-Nearest Neighbors</h3>
+                                <p class="text-xs text-slate-500">Classifies based on nearest neighbors.</p>
+                            </div>
+                        </div>
+                        <div class="relative bg-slate-50 border border-slate-200 rounded-lg overflow-hidden flex-grow min-h-[300px]">
+                            <canvas id="knnCanvas" class="w-full h-full cursor-crosshair"></canvas>
+                        </div>
+                        <div id="knn-result" class="mt-2 text-sm font-semibold text-center text-slate-700">Click canvas to add point!</div>
+                    </div>
+                    
+                    <!-- Other Algorithms -->
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
+                            <strong class="text-slate-800">Linear Regression</strong>
+                            <p class="text-xs text-slate-500">Predicts continuous values (Line of Best Fit).</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
+                            <strong class="text-slate-800">Logistic Regression</strong>
+                            <p class="text-xs text-slate-500">Predicts binary probabilities (Sigmoid).</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
+                            <strong class="text-slate-800">Decision Trees</strong>
+                            <p class="text-xs text-slate-500">Rule-based splitting (Flowchart).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confusion Matrix -->
+                <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 p-6 md:p-8 text-white">
+                    <h3 class="text-xl font-bold text-white mb-6">Evaluation Dashboard</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                            <div class="bg-green-900/50 p-4 rounded-lg border border-green-700/50">
+                                <label class="text-xs text-green-400 block mb-1">True Pos (TP)</label>
+                                <input type="number" id="val-tp" value="80" class="cm-input bg-transparent text-green-300 focus:bg-slate-800" oninput="updateMetrics()">
+                            </div>
+                            <div class="bg-red-900/30 p-4 rounded-lg border border-red-700/30">
+                                <label class="text-xs text-red-400 block mb-1">False Neg (FN)</label>
+                                <input type="number" id="val-fn" value="20" class="cm-input bg-transparent text-red-300 focus:bg-slate-800" oninput="updateMetrics()">
+                            </div>
+                            <div class="bg-red-900/30 p-4 rounded-lg border border-red-700/30">
+                                <label class="text-xs text-red-400 block mb-1">False Pos (FP)</label>
+                                <input type="number" id="val-fp" value="10" class="cm-input bg-transparent text-red-300 focus:bg-slate-800" oninput="updateMetrics()">
+                            </div>
+                            <div class="bg-green-900/50 p-4 rounded-lg border border-green-700/50">
+                                <label class="text-xs text-green-400 block mb-1">True Neg (TN)</label>
+                                <input type="number" id="val-tn" value="90" class="cm-input bg-transparent text-green-300 focus:bg-slate-800" oninput="updateMetrics()">
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-center space-y-4">
+                            <div class="bg-slate-800 p-3 rounded border border-slate-700">
+                                <div class="flex justify-between"><span class="text-sm font-bold text-slate-300">Accuracy</span><span id="res-acc" class="text-white font-bold">0.85</span></div>
+                                <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1"><div id="bar-acc" class="bg-blue-500 h-full" style="width: 85%"></div></div>
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded border border-slate-700">
+                                <div class="flex justify-between"><span class="text-sm font-bold text-slate-300">Precision</span><span id="res-prec" class="text-white font-bold">0.89</span></div>
+                                <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1"><div id="bar-prec" class="bg-purple-500 h-full" style="width: 89%"></div></div>
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded border border-slate-700">
+                                <div class="flex justify-between"><span class="text-sm font-bold text-slate-300">Recall</span><span id="res-rec" class="text-white font-bold">0.80</span></div>
+                                <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1"><div id="bar-rec" class="bg-orange-500 h-full" style="width: 80%"></div></div>
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded border border-slate-700">
+                                <div class="flex justify-between"><span class="text-sm font-bold text-slate-300">F1-Score</span><span id="res-f1" class="text-teal-400 font-bold">0.84</span></div>
+                                <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1"><div id="bar-f1" class="bg-teal-500 h-full" style="width: 84%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODULE IV ================= -->
+        <section id="clustering" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-slate-900 flex items-center gap-3 mb-6">
+                <span class="bg-rose-100 text-rose-800 text-sm font-semibold px-3 py-1 rounded-full">Module IV</span>
+                Clustering & Rules
+            </h2>
+            <div class="space-y-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">1. k-Means Clustering (k=2)</h3>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col">
+                        <div class="relative w-full h-64 bg-white border border-slate-300 rounded shadow-inner" id="kmeans-canvas-container">
+                            <canvas id="kmeansCanvas" class="w-full h-full"></canvas>
+                            <div class="absolute top-2 right-2 flex flex-col gap-2">
+                                <button onclick="kmeansStep()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs px-3 py-1 rounded shadow">Step</button>
+                                <button onclick="kmeansReset()" class="bg-slate-500 hover:bg-slate-600 text-white text-xs px-3 py-1 rounded shadow">Reset</button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-500 mt-2" id="kmeans-status">Step 0: Initial Random Centroids.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">2. Market Basket Simulator</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <div class="grid grid-cols-3 md:grid-cols-5 gap-4 mb-4">
+                                <button onclick="toggleCart('Bread')" id="item-Bread" class="item-btn bg-white border border-slate-300 p-2 rounded hover:shadow-md transition text-xs flex flex-col items-center"><i class="fas fa-bread-slice text-orange-400 text-xl"></i> Bread</button>
+                                <button onclick="toggleCart('Milk')" id="item-Milk" class="item-btn bg-white border border-slate-300 p-2 rounded hover:shadow-md transition text-xs flex flex-col items-center"><i class="fas fa-wine-bottle text-blue-300 text-xl"></i> Milk</button>
+                                <button onclick="toggleCart('Diapers')" id="item-Diapers" class="item-btn bg-white border border-slate-300 p-2 rounded hover:shadow-md transition text-xs flex flex-col items-center"><i class="fas fa-baby text-pink-300 text-xl"></i> Diapers</button>
+                                <button onclick="toggleCart('Beer')" id="item-Beer" class="item-btn bg-white border border-slate-300 p-2 rounded hover:shadow-md transition text-xs flex flex-col items-center"><i class="fas fa-beer text-yellow-500 text-xl"></i> Beer</button>
+                                <button onclick="toggleCart('Eggs')" id="item-Eggs" class="item-btn bg-white border border-slate-300 p-2 rounded hover:shadow-md transition text-xs flex flex-col items-center"><i class="fas fa-egg text-yellow-200 text-xl"></i> Eggs</button>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded border border-indigo-100">
+                            <strong class="text-indigo-800 text-sm">Rules Triggered:</strong>
+                            <div id="rules-output" class="text-xs text-indigo-700 font-mono mt-2">None</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exam Corner -->
+        <section id="exam-corner" class="scroll-mt-24 pb-12">
+            <div class="bg-slate-900 rounded-2xl p-8 text-white shadow-lg">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold text-white">Exam Drill: All Modules</h2>
+                    <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
+                        <span class="text-slate-400 text-xs uppercase">Score</span>
+                        <div id="score-display" class="text-2xl font-bold text-teal-400">0 / 11</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div id="quiz-container" class="space-y-6"></div>
+                    <div id="faq-container" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-8 text-center text-slate-500 text-sm">
+        <p class="mb-2">CEIT343 • Basic Concepts of Machine Learning • Modules I-IV Mentor</p>
+        <p class="text-xs text-slate-400">Developed by <span class="font-semibold text-slate-600">Ashwin Mehta</span> • Powered by <span class="font-semibold text-slate-600">Gemini 3</span></p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data & State ---
+        // Module I Data
+        const mlTypes = {
+            supervised: {
+                title: "Supervised Learning", color: "indigo", def: "Learns from Labeled Data.", input: "Input (X) + Labels (Y)", goal: "Predict Y for new X.",
+                chartType: 'scatter', chartData: { datasets: [{ label: 'Data', data: [{x:10,y:20},{x:20,y:40},{x:30,y:55},{x:40,y:85}], backgroundColor: '#6366f1' }, { type: 'line', label: 'Model', data: [{x:0,y:5}, {x:50,y:100}], borderColor: '#4338ca' }] }
+            },
+            unsupervised: {
+                title: "Unsupervised Learning", color: "blue", def: "Learns from Unlabeled Data.", input: "Input (X) Only.", goal: "Find patterns/groupings.",
+                chartType: 'scatter', chartData: { datasets: [{ label: 'Cluster A', data: [{x:10,y:10},{x:15,y:15},{x:12,y:18}], backgroundColor: '#3b82f6' }, { label: 'Cluster B', data: [{x:50,y:50},{x:55,y:55},{x:52,y:48}], backgroundColor: '#f59e0b' }] }
+            },
+            rl: {
+                title: "Reinforcement Learning", color: "orange", def: "Trial & Error.", input: "Agent + Environment", goal: "Max Reward.",
+                chartType: 'line', chartData: { labels: ['1','2','3','4'], datasets: [{ label: 'Reward', data: [0, 10, 50, 100], borderColor: '#ea580c', fill: true }] }
+            }
+        };
+
+        const definitions = {
+            ai: { title: "Artificial Intelligence (AI)", desc: "Broad umbrella. Simulates human behavior." },
+            ml: { title: "Machine Learning (ML)", desc: "Subset of AI. Learns patterns from data." },
+            ds: { title: "Data Science (DS)", desc: "Interdisciplinary. Statistics, Visualization, ML." }
+        };
+
+        // Module II Data: Cleaning
+        const rawCleaningData = [
+            { id: 1, age: 25, salary: "50,000", purchased: "Yes", status: "ok" },
+            { id: 2, age: null, salary: "60,000", purchased: "No", status: "missing" }, // Missing Age
+            { id: 3, age: 25, salary: "50,000", purchased: "Yes", status: "duplicate" }, // Duplicate of 1
+            { id: 4, age: 200, salary: "52,000", purchased: "No", status: "outlier" }, // Outlier Age
+            { id: 5, age: 30, salary: "70,000", purchased: "Yes", status: "ok" }
+        ];
+        let cleaningData = JSON.parse(JSON.stringify(rawCleaningData));
+
+        // Quiz Data
+        const quizQuestions = [
+            // Mod I
+            { q: "1. Algorithm predicting continuous numbers?", options: ["Logistic", "Linear Regression", "k-Means"], correct: 1 },
+            // Mod II
+            { q: "2. How to handle categorical data missing values?", options: ["Mean", "Median", "Mode (Most Frequent)"], correct: 2 },
+            { q: "3. Technique scaling data to [0, 1]?", options: ["Standardization", "Normalization", "PCA"], correct: 1 },
+            { q: "4. Outliers are typically detected using?", options: ["IQR / Boxplot", "Mean", "Accuracy"], correct: 0 },
+            // Mod III
+            { q: "5. Metric combining Precision & Recall?", options: ["Accuracy", "F1-Score", "Support"], correct: 1 },
+            { q: "6. k-NN: 'k' stands for?", options: ["Clusters", "Neighbors", "Features"], correct: 1 },
+            { q: "7. Logistic Regression outputs?", options: ["Continuous Value", "Probability (0-1)", "Clusters"], correct: 1 },
+            // Mod IV
+            { q: "8. k-Means is:", options: ["Supervised", "Unsupervised", "RL"], correct: 1 },
+            { q: "9. Market Basket Analysis uses?", options: ["Apriori", "Linear Reg", "Q-Learning"], correct: 0 },
+            { q: "10. Hierarchical Clustering output?", options: ["Line", "Dendrogram", "Confusion Matrix"], correct: 1 },
+            { q: "11. 'Garbage In, Garbage Out' refers to?", options: ["Model Speed", "Data Quality", "Coding Style"], correct: 1 }
+        ];
+
+        const shortAnswers = [
+            { q: "Normalization vs Standardization?", a: "Normalization = [0,1]. Standardization = Mean 0, Std 1." },
+            { q: "How to handle duplicates?", a: "Identify unique keys and remove redundant rows." },
+            { q: "Accuracy Formula?", a: "(TP + TN) / Total." },
+            { q: "What is Imputation?", a: "Filling missing data with estimated values (Mean/Median)." }
+        ];
+
+        let myChart = null, scalingChart = null;
+        let score = 0, answeredQuestions = new Set(), cart = new Set();
+        let kmeansCtx, kmeansCanvas, kmPoints = [], kmCentroids = [], kmStep = 0;
+        let knnCtx, knnCanvas, knnPoints = [], KNN_K = 3;
+
+        // --- Core Functions ---
+        function init() {
+            renderQuiz(); renderFAQs(); switchMLType('supervised');
+            initKMeans(); initKNN(); updateMetrics();
+            renderCleaningTable();
+            updateScalingChart('raw');
+        }
+
+        function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+        // --- Module I Logic ---
+        function highlightDefinition(key) {
+            const data = definitions[key];
+            document.querySelectorAll('.circle-base').forEach(el => el.classList.remove('ring-4', 'ring-offset-2', 'ring-slate-300'));
+            document.getElementById(`circle-${key}`).classList.add('ring-4', 'ring-offset-2', 'ring-slate-300');
+            document.getElementById('def-title').textContent = data.title;
+            document.getElementById('def-content').innerHTML = `<p class="mb-2"><strong>Definition:</strong> ${data.desc}</p>`;
+        }
+        function switchMLType(type) {
+            const data = mlTypes[type];
+            document.querySelectorAll('.active-tab').forEach(el => { el.classList.remove('active-tab', 'border-indigo-600', 'text-indigo-600'); el.classList.add('text-slate-500'); });
+            document.getElementById(`tab-${type}`).classList.add('active-tab', 'text-indigo-600');
+            document.getElementById(`tab-${type}`).classList.remove('text-slate-500');
+            document.getElementById('ml-type-title').textContent = data.title;
+            document.getElementById('ml-type-def').textContent = data.def;
+            if(data.input) { document.getElementById('ml-type-input').textContent = data.input; document.getElementById('ml-type-goal').textContent = data.goal; }
+            const ctx = document.getElementById('mlTypeChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, { type: data.chartType, data: data.chartData, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+        }
+
+        // --- Module II: Data Cleaning Logic ---
+        function renderCleaningTable() {
+            const tbody = document.getElementById('cleaning-tbody');
+            tbody.innerHTML = '';
+            cleaningData.forEach(row => {
+                let rowClass = "";
+                let ageDisplay = row.age;
+                let salaryDisplay = row.salary;
+
+                if (row.status === 'missing' && row.age === null) { rowClass = "dirty-cell"; ageDisplay = "NULL"; }
+                if (row.status === 'duplicate') rowClass = "dirty-cell";
+                if (row.status === 'outlier') { rowClass = "dirty-cell"; ageDisplay = `<span class="font-bold text-red-700">${row.age}</span>`; }
+                if (row.status === 'removed') rowClass = "strike-through bg-slate-100 text-slate-400";
+                if (row.status === 'cleaned') rowClass = "cleaned-cell";
+
+                const tr = `<tr class="${rowClass} border-b border-slate-50 hover:bg-slate-50/50">
+                    <td class="px-4 py-2">${row.id}</td>
+                    <td class="px-4 py-2">${ageDisplay}</td>
+                    <td class="px-4 py-2">${salaryDisplay}</td>
+                    <td class="px-4 py-2">${row.purchased}</td>
+                </tr>`;
+                tbody.innerHTML += tr;
+            });
+        }
+
+        function cleanData(action) {
+            const statusDiv = document.getElementById('cleaning-status');
+            if (action === 'missing') {
+                // Calculate mean of valid ages (25, 25, 200, 30) = 280/4 = 70. (Ignoring outlier logic for now)
+                // Better mean without outlier: (25+25+30)/3 = 26.6
+                cleaningData.forEach(row => {
+                    if (row.age === null) { row.age = 27; row.status = 'cleaned'; }
+                });
+                statusDiv.textContent = "Action: Imputed missing Age with Mean (27).";
+            } else if (action === 'duplicate') {
+                let seen = new Set();
+                cleaningData.forEach(row => {
+                    const key = `${row.age}-${row.salary}-${row.purchased}`;
+                    if (seen.has(key)) { row.status = 'removed'; }
+                    else { seen.add(key); }
+                });
+                statusDiv.textContent = "Action: Marked duplicates for removal.";
+            } else if (action === 'outlier') {
+                cleaningData.forEach(row => {
+                    if (row.age > 100) { row.age = 30; row.status = 'cleaned'; } // Cap to something reasonable or median
+                });
+                statusDiv.textContent = "Action: Capped Age > 100 to Median.";
+            }
+            renderCleaningTable();
+        }
+
+        function resetCleaning() {
+            cleaningData = JSON.parse(JSON.stringify(rawCleaningData));
+            renderCleaningTable();
+            document.getElementById('cleaning-status').textContent = "Dataset Reset to Dirty State.";
+        }
+
+        // --- Module II: Scaling Chart ---
+        function updateScalingChart(type) {
+            const ctx = document.getElementById('scalingChart').getContext('2d');
+            let dataPoints, xLabel, yLabel, title;
+
+            // Mock Data
+            // Raw: Age (20-60), Salary (40k-80k)
+            // Norm: 0-1
+            // Std: -2 to +2
+            
+            if (type === 'raw') {
+                dataPoints = [{x:25, y:45000}, {x:30, y:52000}, {x:45, y:70000}, {x:50, y:80000}, {x:22, y:42000}];
+                xLabel = 'Age (Years)'; yLabel = 'Salary ($)'; title = 'Original Data (Different Scales)';
+            } else if (type === 'norm') {
+                dataPoints = [{x:0.1, y:0.12}, {x:0.25, y:0.3}, {x:0.75, y:0.75}, {x:0.9, y:1.0}, {x:0.0, y:0.05}];
+                xLabel = 'Scaled Age (0-1)'; yLabel = 'Scaled Salary (0-1)'; title = 'Normalized Data (Min-Max)';
+            } else { // std
+                dataPoints = [{x:-1.2, y:-1.1}, {x:-0.8, y:-0.5}, {x:0.8, y:0.9}, {x:1.5, y:1.4}, {x:-1.4, y:-1.3}];
+                xLabel = 'Z-Score Age'; yLabel = 'Z-Score Salary'; title = 'Standardized Data (Mean=0, Std=1)';
+            }
+
+            if (scalingChart) scalingChart.destroy();
+            scalingChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Data Points',
+                        data: dataPoints,
+                        backgroundColor: type === 'raw' ? '#ef4444' : (type === 'norm' ? '#10b981' : '#3b82f6'),
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { title: { display: true, text: title } },
+                    scales: {
+                        x: { title: { display: true, text: xLabel } },
+                        y: { title: { display: true, text: yLabel } }
+                    }
+                }
+            });
+        }
+
+        // --- Module III: Metrics ---
+        function updateMetrics() {
+            const tp = parseFloat(document.getElementById('val-tp').value) || 0;
+            const fn = parseFloat(document.getElementById('val-fn').value) || 0;
+            const fp = parseFloat(document.getElementById('val-fp').value) || 0;
+            const tn = parseFloat(document.getElementById('val-tn').value) || 0;
+            const total = tp+fn+fp+tn; if(total===0)return;
+            const acc = (tp+tn)/total; const prec = tp/(tp+fp)||0; const rec = tp/(tp+fn)||0; const f1 = 2*(prec*rec)/(prec+rec)||0;
+            document.getElementById('res-acc').textContent = acc.toFixed(2); document.getElementById('bar-acc').style.width=`${acc*100}%`;
+            document.getElementById('res-prec').textContent = prec.toFixed(2); document.getElementById('bar-prec').style.width=`${prec*100}%`;
+            document.getElementById('res-rec').textContent = rec.toFixed(2); document.getElementById('bar-rec').style.width=`${rec*100}%`;
+            document.getElementById('res-f1').textContent = f1.toFixed(2); document.getElementById('bar-f1').style.width=`${f1*100}%`;
+        }
+
+        // --- Visualizers (KNN, KMeans) ---
+        function initKNN() {
+            knnCanvas = document.getElementById('knnCanvas');
+            setTimeout(() => {
+                knnCanvas.width = knnCanvas.clientWidth; knnCanvas.height = knnCanvas.clientHeight;
+                knnCtx = knnCanvas.getContext('2d');
+                for(let i=0; i<15; i++) knnPoints.push({x: Math.random()*knnCanvas.width*0.5, y: Math.random()*knnCanvas.height, class: 0});
+                for(let i=0; i<15; i++) knnPoints.push({x: (Math.random()*0.5+0.5)*knnCanvas.width, y: Math.random()*knnCanvas.height, class: 1});
+                drawKNN(); knnCanvas.addEventListener('mousedown', handleKNNClick);
+            }, 500);
+        }
+        function drawKNN() {
+            knnCtx.clearRect(0,0, knnCanvas.width, knnCanvas.height);
+            knnPoints.forEach(p => { knnCtx.beginPath(); knnCtx.arc(p.x, p.y, 5, 0, Math.PI*2); knnCtx.fillStyle = p.class === 0 ? '#3b82f6' : '#ef4444'; knnCtx.fill(); });
+        }
+        function handleKNNClick(e) {
+            const rect = knnCanvas.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+            const neighbors = knnPoints.map(p => ({ p, d: Math.hypot(p.x-x, p.y-y) })).sort((a,b)=>a.d-b.d).slice(0,KNN_K);
+            const votes0 = neighbors.filter(n=>n.p.class===0).length;
+            const newClass = votes0 > (KNN_K/2) ? 0 : 1;
+            drawKNN();
+            neighbors.forEach(n => { knnCtx.beginPath(); knnCtx.moveTo(x,y); knnCtx.lineTo(n.p.x, n.p.y); knnCtx.strokeStyle='#64748b'; knnCtx.stroke(); });
+            knnCtx.beginPath(); knnCtx.arc(x,y,7,0,Math.PI*2); knnCtx.fillStyle = newClass===0?'#3b82f6':'#ef4444'; knnCtx.fill(); knnCtx.stroke();
+            document.getElementById('knn-result').textContent = `Classified as ${newClass===0?'Blue':'Red'}`;
+            knnPoints.push({x,y,class:newClass});
+        }
+
+        function initKMeans() {
+            kmeansCanvas = document.getElementById('kmeansCanvas');
+            setTimeout(() => { kmeansCanvas.width = kmeansCanvas.clientWidth; kmeansCanvas.height = kmeansCanvas.clientHeight; kmeansCtx = kmeansCanvas.getContext('2d'); kmeansReset(); }, 500);
+        }
+        function kmeansReset() {
+            kmStep = 0; kmPoints = [];
+            for(let i=0; i<30; i++) kmPoints.push({x: 50 + Math.random()*100, y: 50 + Math.random()*100, group: -1});
+            for(let i=0; i<30; i++) kmPoints.push({x: 200 + Math.random()*100, y: 150 + Math.random()*100, group: -1});
+            kmCentroids = [{x: Math.random()*kmeansCanvas.width, y: Math.random()*kmeansCanvas.height, color: '#ef4444'}, {x: Math.random()*kmeansCanvas.width, y: Math.random()*kmeansCanvas.height, color: '#3b82f6'}];
+            drawKMeans(); document.getElementById('kmeans-status').textContent = "Step 0: Initial Random Centroids.";
+        }
+        function drawKMeans() {
+            kmeansCtx.fillStyle = '#f8fafc'; kmeansCtx.fillRect(0,0,kmeansCanvas.width, kmeansCanvas.height);
+            kmPoints.forEach(p => { kmeansCtx.beginPath(); kmeansCtx.arc(p.x, p.y, 3, 0, Math.PI*2); kmeansCtx.fillStyle = p.group===0?'#fca5a5':(p.group===1?'#93c5fd':'#94a3b8'); kmeansCtx.fill(); });
+            kmCentroids.forEach(c => { kmeansCtx.beginPath(); kmeansCtx.arc(c.x, c.y, 8, 0, Math.PI*2); kmeansCtx.fillStyle = c.color; kmeansCtx.fill(); kmeansCtx.stroke(); });
+        }
+        function kmeansStep() {
+            kmStep++;
+            if (kmStep%2 !== 0) { kmPoints.forEach(p => { const d0 = Math.hypot(p.x-kmCentroids[0].x, p.y-kmCentroids[0].y); const d1 = Math.hypot(p.x-kmCentroids[1].x, p.y-kmCentroids[1].y); p.group = d0<d1?0:1; }); document.getElementById('kmeans-status').textContent = "Points Assigned."; }
+            else { 
+                let s0={x:0,y:0,c:0}, s1={x:0,y:0,c:0}; kmPoints.forEach(p=>{if(p.group===0){s0.x+=p.x;s0.y+=p.y;s0.c++}else{s1.x+=p.x;s1.y+=p.y;s1.c++}});
+                if(s0.c>0){kmCentroids[0].x=s0.x/s0.c;kmCentroids[0].y=s0.y/s0.c} if(s1.c>0){kmCentroids[1].x=s1.x/s1.c;kmCentroids[1].y=s1.y/s1.c}
+                document.getElementById('kmeans-status').textContent = "Centroids Moved.";
+            }
+            drawKMeans();
+        }
+
+        // --- Common ---
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container'); container.innerHTML = '';
+            quizQuestions.forEach((q, i) => {
+                let opts = q.options.map((o, oi) => `<button onclick="checkAnswer(${i},${oi},this)" class="w-full text-left px-3 py-2 rounded text-sm text-slate-300 hover:bg-slate-700 transition mb-1 quiz-opt-${i}">${String.fromCharCode(65+oi)}) ${o}</button>`).join('');
+                container.innerHTML += `<div class="bg-slate-800 p-4 rounded-lg border border-slate-700"><p class="font-medium text-white mb-3 text-sm">${q.q}</p>${opts}<div id="feedback-${i}" class="hidden mt-2 text-xs font-bold"></div></div>`;
+            });
+        }
+        function checkAnswer(qi, oi, btn) {
+            if (answeredQuestions.has(qi)) return;
+            const q = quizQuestions[qi], feedback = document.getElementById(`feedback-${qi}`);
+            answeredQuestions.add(qi);
+            if (oi === q.correct) { btn.classList.add('bg-teal-900', 'text-teal-300', 'border-teal-500'); feedback.textContent="Correct!"; feedback.className="mt-2 text-xs font-bold text-teal-400 block"; score++; }
+            else { btn.classList.add('bg-red-900', 'text-red-300', 'border-red-500'); feedback.textContent=`Incorrect. Ans: ${q.options[q.correct]}`; feedback.className="mt-2 text-xs font-bold text-red-400 block"; }
+            document.getElementById('score-display').textContent = `${score} / ${quizQuestions.length}`;
+        }
+        function renderFAQs() {
+            const container = document.getElementById('faq-container');
+            shortAnswers.forEach(item => { container.innerHTML += `<details class="group bg-slate-800 rounded-lg border border-slate-700 open:bg-slate-700/50"><summary class="flex justify-between items-center p-4 text-sm text-slate-200 cursor-pointer"><span>Q: ${item.q}</span><i class="fas fa-chevron-down text-slate-500 group-open:rotate-180 transition"></i></summary><div class="px-4 pb-4 text-slate-400 text-sm"><strong class="text-teal-400">A:</strong> ${item.a}</div></details>`; });
+        }
+        function toggleCart(item) {
+            const btn = document.getElementById(`item-${item}`);
+            if(cart.has(item)) { cart.delete(item); btn.classList.remove('ring-2','ring-teal-500','bg-teal-50'); btn.classList.add('bg-white'); }
+            else { cart.add(item); btn.classList.add('ring-2','ring-teal-500','bg-teal-50'); btn.classList.remove('bg-white'); }
+            let rules = []; if(cart.has('Diapers')) rules.push('{Diapers}->{Beer}'); if(cart.has('Bread')&&cart.has('Milk')) rules.push('{Bread,Milk}->{Eggs}');
+            document.getElementById('rules-output').innerHTML = rules.length?rules.join('<br>'):"None";
+        }
+
+        window.addEventListener('load', init);
+        window.addEventListener('resize', () => { initKMeans(); initKNN(); });
+    </script>
+</body>
+</html>
